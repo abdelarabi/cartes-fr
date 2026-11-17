@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cartes">
+<meta name="theme-color" content="#f7f3ec">
+<title>Cartes FR — vocabulaire C1</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f7f3ec; --card:#fffdf9; --ink:#1c1a17; --muted:#7d766c;
+    --line:#e4ddd1; --accent:#9a3412; --accent-soft:#f3e4dc;
+    --again:#a63b2e; --hard:#8a6a1f; --good:#2f6f4f; --easy:#2b5d80;
+    --r:18px; --sh:0 1px 2px rgba(28,26,23,.05), 0 8px 24px rgba(28,26,23,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#17161a; --card:#211f25; --ink:#f0ece6; --muted:#9a9490;
+      --line:#332f38; --accent:#e9956b; --accent-soft:#2e2429;
+      --again:#e2796a; --hard:#d6b45f; --good:#6fbb90; --easy:#7fb3d5;
+      --sh:0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; height:100%}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:17px; line-height:1.45;
+    display:flex; flex-direction:column;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    overscroll-behavior:none;
+  }
+  .wrap{flex:1; width:100%; max-width:560px; margin:0 auto; display:flex; flex-direction:column; padding:0 18px; min-height:0}
+  .screen{flex:1; display:none; flex-direction:column; min-height:0}
+  .screen.on{display:flex}
+  .hidden{display:none!important}
+  button{font-family:inherit; cursor:pointer}
+
+  header{display:flex; align-items:baseline; justify-content:space-between; padding:20px 0 6px}
+  h1{font-family:"Instrument Serif",Georgia,serif; font-weight:400; font-size:29px; margin:0}
+  h1 em{font-style:italic; color:var(--accent)}
+  .sub{color:var(--muted); font-size:12px; letter-spacing:.3px; text-transform:uppercase}
+
+  /* home */
+  #home{overflow-y:auto}
+  .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:12px 0 18px}
+  .stat{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:13px 10px; text-align:center; box-shadow:var(--sh)}
+  .stat b{display:block; font-family:"Instrument Serif",serif; font-size:29px; font-weight:400; line-height:1}
+  .stat span{font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px}
+
+  .lab{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.7px; margin:0 0 8px; display:flex; justify-content:space-between; align-items:center}
+  .lab button{background:none; border:none; color:var(--accent); font-size:11px; text-transform:uppercase; letter-spacing:.5px; padding:0}
+  .chips{display:flex; gap:7px; flex-wrap:wrap; margin-bottom:18px}
+  .chip{border:1px solid var(--line); background:var(--card); color:var(--muted); border-radius:999px; padding:7px 13px; font-size:14px}
+  .chip[aria-pressed="true"]{background:var(--accent-soft); border-color:var(--accent); color:var(--accent); font-weight:500}
+  .chip b{font-weight:400; opacity:.6; font-size:12px}
+
+  .btn{width:100%; border:none; border-radius:var(--r); padding:16px; font-size:17px; font-weight:500; background:var(--accent); color:#fff; box-shadow:var(--sh)}
+  .btn:disabled{opacity:.45}
+  .btn.ghost{background:var(--card); color:var(--ink); border:1px solid var(--line); font-weight:400}
+  .stack{display:flex; flex-direction:column; gap:10px; margin-top:auto; padding:8px 0 20px}
+  .note{color:var(--muted); font-size:13px; text-align:center; margin:12px 0 0}
+  .tiny{background:none; border:none; color:var(--muted); font-size:13px; text-decoration:underline; padding:6px}
+
+  /* study */
+  .topline{display:flex; justify-content:space-between; align-items:center; padding:14px 0 0; font-size:12px; color:var(--muted)}
+  .topline .mid{text-transform:uppercase; letter-spacing:.7px; color:var(--accent); font-weight:600; font-size:10px}
+  .bar{height:3px; background:var(--line); border-radius:3px; margin-top:12px; overflow:hidden}
+  .bar i{display:block; height:100%; background:var(--accent); width:0; transition:width .3s}
+
+  .card{
+    flex:1; min-height:0; margin:14px 0; background:var(--card); border:1px solid var(--line);
+    border-radius:26px; box-shadow:var(--sh); padding:24px 20px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; overflow-y:auto;
+  }
+  .ask{color:var(--muted); font-size:13px; margin:0 0 16px}
+  .emoji{font-size:clamp(84px,28vw,132px); line-height:1}
+  .prompt{font-family:"Instrument Serif",Georgia,serif; font-size:clamp(26px,7vw,36px); line-height:1.22}
+  .prompt.idiom{font-style:italic}
+  .prompt.gap{font-size:clamp(20px,5.2vw,26px); line-height:1.5; font-family:Inter,sans-serif}
+  .prompt.gap u{text-decoration:none; color:var(--accent); letter-spacing:2px}
+  .sep{width:44px; height:1px; background:var(--line); margin:20px 0}
+  .answer{font-family:"Instrument Serif",Georgia,serif; font-size:clamp(22px,5.8vw,30px); line-height:1.3; color:var(--accent)}
+  .gloss{color:var(--muted); font-size:15px; margin-top:10px; max-width:34ch}
+  .say{margin-top:16px; background:var(--accent-soft); border:1px solid var(--line); border-radius:999px; width:42px; height:42px; font-size:18px; color:var(--accent)}
+
+  .rate{display:grid; grid-template-columns:repeat(4,1fr); gap:7px; padding-bottom:20px}
+  .rate button{border:1px solid var(--line); background:var(--card); border-radius:14px; padding:12px 2px; font-size:13.5px; font-weight:500; display:flex; flex-direction:column; gap:3px; align-items:center}
+  .rate small{font-size:10px; color:var(--muted); font-weight:400}
+  .r0{color:var(--again)} .r1{color:var(--hard)} .r2{color:var(--good)} .r3{color:var(--easy)}
+
+  .done{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center}
+  .done .big{font-size:52px}
+  .done h2{font-family:"Instrument Serif",serif; font-weight:400; font-size:27px; margin:8px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="home" class="screen on">
+    <header><h1>Cartes <em>FR</em> · C1</h1><span class="sub" id="streak"></span></header>
+
+    <div class="stats">
+      <div class="stat"><b id="s-due">0</b><span>à revoir</span></div>
+      <div class="stat"><b id="s-new">0</b><span>nouvelles</span></div>
+      <div class="stat"><b id="s-known">0</b><span>acquises</span></div>
+    </div>
+
+    <p class="lab">Thèmes <button id="allTopics">tout</button></p>
+    <div class="chips" id="topics"></div>
+
+    <p class="lab">Types d'exercice</p>
+    <div class="chips" id="types"></div>
+
+    <div class="stack">
+      <button class="btn" id="go">Commencer la révision</button>
+      <button class="btn ghost" id="free">Entraînement libre</button>
+      <p class="note" id="total"></p>
+      <button class="tiny" id="reset">Réinitialiser ma progression</button>
+    </div>
+  </section>
+
+  <section id="study" class="screen">
+    <div class="topline">
+      <button class="tiny" id="quit" style="text-decoration:none">‹ Retour</button>
+      <span class="mid" id="badge"></span>
+      <span id="left"></span>
+    </div>
+    <div class="bar"><i id="prog"></i></div>
+
+    <div class="card" id="cardbox">
+      <p class="ask" id="ask"></p>
+      <div id="face"></div>
+      <div id="back" class="hidden" style="flex-direction:column;align-items:center">
+        <div class="sep"></div>
+        <div class="answer" id="ans"></div>
+        <div class="gloss" id="gloss"></div>
+        <button class="say" id="say" title="Écouter">🔈</button>
+      </div>
+    </div>
+
+    <div id="revealWrap" style="padding-bottom:20px">
+      <button class="btn" id="reveal">Afficher la réponse</button>
+    </div>
+    <div class="rate hidden" id="rateWrap">
+      <button class="r0" data-q="0">Encore<small>&lt; 1 min</small></button>
+      <button class="r1" data-q="1">Difficile<small id="l1"></small></button>
+      <button class="r2" data-q="2">Bien<small id="l2"></small></button>
+      <button class="r3" data-q="3">Facile<small id="l3"></small></button>
+    </div>
+  </section>
+
+  <section id="done" class="screen">
+    <div class="done">
+      <div class="big">🥐</div>
+      <h2 id="doneTitle"></h2>
+      <p class="note" id="doneMsg"></p>
+    </div>
+    <div class="stack">
+      <button class="btn" id="again">Continuer quand même</button>
+      <button class="btn ghost" id="home2">Retour à l'accueil</button>
+    </div>
+  </section>
+
+</div>
+
+<script src="deck.js"></script>
+<script>
+
+const TOPICS = {
+  politique:"Politique", economie:"Économie", travail:"Travail",
+  maison:"Maison", justice:"Justice", medias:"Médias & débat"
+};
+const TYPES = { mot:"Mots", expr:"Expressions", gap:"Phrases à compléter", image:"Images" };
+const ASK = {
+  image:"Nommez l'objet en français",
+  mot:"Que signifie ce mot, précisément ?",
+  expr:"Que veut dire cette expression ?",
+  gap:"Complétez la phrase"
+};
+const DATA = RAW.map(([type,topic,prompt,answer,gloss]) =>
+  ({ id:type+'|'+prompt, type, topic, prompt, answer, gloss }));
+
+/* ---------- storage ---------- */
+const KEY = "cartes-fr-c1";
+let S = { cards:{}, types:{}, topics:{}, newToday:0, day:null, streak:0, lastDay:null };
+Object.keys(TYPES).forEach(t => S.types[t] = true);
+Object.keys(TOPICS).forEach(t => S.topics[t] = true);
+
+const today = () => { const d=new Date(), p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); };
+function load(){
+  try{ const raw = localStorage.getItem(KEY); if(raw){
+    const o = JSON.parse(raw);
+    S.cards = o.cards || {}; S.newToday = o.newToday || 0; S.day = o.day || null;
+    S.streak = o.streak || 0; S.lastDay = o.lastDay || null;
+    if(o.types)  Object.keys(TYPES ).forEach(t => { if(t in o.types ) S.types[t]  = o.types[t];  });
+    if(o.topics) Object.keys(TOPICS).forEach(t => { if(t in o.topics) S.topics[t] = o.topics[t]; });
+  }}catch(e){}
+  if(S.day !== today()){ S.day = today(); S.newToday = 0; }
+}
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
+
+/* ---------- spaced repetition (SM-2, simplified) ---------- */
+const DAY = 86400000, NEW_PER_DAY = 15;
+const st = id => S.cards[id];
+
+function schedule(card, q){
+  const now = Date.now();
+  let s = st(card.id) || { reps:0, ease:2.5, iv:0, lapses:0, due:now };
+  if(q === 0){
+    s.ease = Math.max(1.3, s.ease - 0.2); s.lapses++; s.reps = 0; s.iv = 0;
+    s.due = now + 60000;
+  } else if(s.reps === 0){
+    s.iv = q === 1 ? 0 : (q === 2 ? 1 : 4);
+    s.due = now + (s.iv ? s.iv*DAY : 600000);
+    if(s.iv) s.reps = 1;
+  } else {
+    if(q === 1){ s.ease = Math.max(1.3, s.ease - 0.15); s.iv = s.iv*1.2; }
+    if(q === 2){ s.iv = s.iv*s.ease; }
+    if(q === 3){ s.ease = Math.min(3.2, s.ease + 0.15); s.iv = s.iv*s.ease*1.3; }
+    s.iv = Math.max(1, Math.round(Math.min(s.iv, 365)));
+    s.reps++; s.due = now + s.iv*DAY;
+  }
+  S.cards[card.id] = s; save();
+}
+function preview(card, q){
+  const s = st(card.id);
+  if(q === 1 && (!s || s.reps === 0)) return "10 min";
+  let iv;
+  if(!s || s.reps === 0) iv = (q === 2 ? 1 : 4);
+  else if(q === 1) iv = s.iv*1.2;
+  else if(q === 2) iv = s.iv*s.ease;
+  else iv = s.iv*Math.min(3.2, s.ease+0.15)*1.3;
+  iv = Math.max(1, Math.round(Math.min(iv, 365)));
+  return iv < 30 ? iv + " j" : (iv < 330 ? Math.round(iv/30) + " mois" : "1 an");
+}
+
+const active   = () => DATA.filter(c => S.types[c.type] && S.topics[c.topic]);
+const dueCards = () => active().filter(c => st(c.id) && st(c.id).due <= Date.now());
+const newLeft  = () => Math.max(0, Math.min(active().filter(c => !st(c.id)).length, NEW_PER_DAY - S.newToday));
+const learned  = () => active().filter(c => st(c.id) && st(c.id).iv >= 7).length;
+
+const shuffle = a => { for(let i=a.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const buildQueue = () =>
+  shuffle(dueCards().concat(active().filter(c => !st(c.id)).slice(0, NEW_PER_DAY - S.newToday)));
+
+/* ---------- ui ---------- */
+const $ = id => document.getElementById(id);
+let queue = [], current = null, startCount = 0, freeMode = false;
+const show = n => document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === n));
+
+function buildChips(){
+  $('topics').innerHTML = Object.entries(TOPICS).map(([k,v]) =>
+    '<button class="chip" data-g="topics" data-k="'+k+'" aria-pressed="'+!!S.topics[k]+'">'+v+
+    ' <b>'+DATA.filter(c=>c.topic===k).length+'</b></button>').join('');
+  $('types').innerHTML = Object.entries(TYPES).map(([k,v]) =>
+    '<button class="chip" data-g="types" data-k="'+k+'" aria-pressed="'+!!S.types[k]+'">'+v+'</button>').join('');
+}
+
+function renderHome(){
+  $('s-due').textContent = dueCards().length;
+  $('s-new').textContent = newLeft();
+  $('s-known').textContent = learned();
+  $('total').textContent = active().length + " cartes sélectionnées sur " + DATA.length +
+    " · " + NEW_PER_DAY + " nouvelles par jour";
+  $('streak').textContent = S.streak > 0 ? S.streak + (S.streak > 1 ? " jours de suite" : " jour") : "";
+  const n = dueCards().length + newLeft();
+  $('go').disabled = n === 0;
+  $('go').textContent = n === 0 ? "Rien à revoir pour l'instant" : "Réviser " + n + " carte" + (n>1?"s":"");
+  $('free').disabled = active().length === 0;
+}
+
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+function renderCard(){
+  const c = current;
+  $('badge').textContent = TOPICS[c.topic];
+  $('ask').textContent = ASK[c.type];
+  $('face').innerHTML =
+    c.type === 'image' ? '<div class="emoji">'+c.prompt+'</div>' :
+    c.type === 'gap'   ? '<div class="prompt gap">'+esc(c.prompt).replace('___','<u>_____</u>')+'</div>' :
+                         '<div class="prompt'+(c.type==='expr'?' idiom':'')+'">'+esc(c.prompt)+'</div>';
+  $('ans').textContent = c.answer;
+  $('gloss').textContent = c.gloss;
+  $('back').classList.add('hidden');
+  $('revealWrap').classList.remove('hidden');
+  $('rateWrap').classList.add('hidden');
+  $('l1').textContent = preview(c,1); $('l2').textContent = preview(c,2); $('l3').textContent = preview(c,3);
+  $('left').textContent = queue.length + " restante" + (queue.length>1?"s":"");
+  $('prog').style.width = (startCount ? (1 - queue.length/startCount)*100 : 0) + "%";
+  $('cardbox').scrollTop = 0;
+}
+
+function next(){
+  if(!queue.length){
+    const rest = active().filter(c => !st(c.id)).length;
+    $('doneTitle').textContent = freeMode ? "Série terminée" : "C'est tout pour aujourd'hui";
+    $('doneMsg').textContent = freeMode
+      ? "Relancez une série quand vous voulez — l'entraînement libre ne touche pas au calendrier."
+      : (rest > 0 ? "Il reste " + rest + " cartes jamais vues : elles arriveront les jours prochains."
+                  : "Vous avez vu toutes les cartes des thèmes sélectionnés.");
+    show('done'); return;
+  }
+  current = queue.shift(); renderCard();
+}
+
+function startSession(free){
+  freeMode = free;
+  queue = free ? shuffle(active().slice()).slice(0,20) : buildQueue();
+  startCount = queue.length;
+  if(S.lastDay !== today()){
+    const gap = S.lastDay ? (new Date(today()) - new Date(S.lastDay))/DAY : 99;
+    S.streak = gap <= 1.5 ? S.streak + 1 : 1;
+    S.lastDay = today(); save();
+  }
+  show('study'); next();
+}
+
+$('go').onclick = () => startSession(false);
+$('free').onclick = () => startSession(true);
+$('again').onclick = () => startSession(true);
+$('quit').onclick = $('home2').onclick = () => { show('home'); renderHome(); };
+
+$('reveal').onclick = () => {
+  $('back').classList.remove('hidden');
+  $('revealWrap').classList.add('hidden');
+  $('rateWrap').classList.remove('hidden');
+};
+
+document.querySelectorAll('.rate button').forEach(b => b.onclick = () => {
+  const q = +b.dataset.q;
+  if(freeMode){ if(q === 0) queue.push(current); }
+  else {
+    const fresh = !st(current.id);
+    schedule(current, q);
+    if(fresh && q > 0){ S.newToday++; save(); }
+    if(q === 0) queue.push(current);
+  }
+  next();
+});
+
+$('say').onclick = () => {
+  try{
+    const u = new SpeechSynthesisUtterance(current.type === 'image' ? current.answer : current.prompt);
+    u.lang = 'fr-FR'; u.rate = .9;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }catch(e){ $('say').textContent = '🔇'; }
+};
+
+document.querySelector('.wrap').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if(!b) return;
+  const g = b.dataset.g, k = b.dataset.k, on = S[g][k];
+  if(on && Object.values(S[g]).filter(Boolean).length === 1) return;   // never empty the deck
+  S[g][k] = !on; b.setAttribute('aria-pressed', String(!on)); save(); renderHome();
+});
+
+$('allTopics').onclick = () => {
+  Object.keys(TOPICS).forEach(k => S.topics[k] = true);
+  save(); buildChips(); renderHome();
+};
+
+let armed = false, timer = null;
+$('reset').onclick = () => {
+  const b = $('reset');
+  if(!armed){
+    armed = true; b.textContent = "Tout effacer ? Touchez à nouveau pour confirmer";
+    clearTimeout(timer); timer = setTimeout(() => { armed = false; b.textContent = "Réinitialiser ma progression"; }, 4000);
+    return;
+  }
+  clearTimeout(timer); armed = false;
+  S.cards = {}; S.newToday = 0; S.streak = 0; S.lastDay = null; save();
+  b.textContent = "Progression effacée";
+  setTimeout(() => b.textContent = "Réinitialiser ma progression", 1800);
+  renderHome();
+};
+
+document.addEventListener('keydown', e => {
+  if(!$('study').classList.contains('on')) return;
+  if(e.key === ' ' || e.key === 'Enter'){
+    e.preventDefault();
+    if(!$('revealWrap').classList.contains('hidden')) $('reveal').click();
+  }
+  if(['1','2','3','4'].includes(e.key) && !$('rateWrap').classList.contains('hidden'))
+    document.querySelectorAll('.rate button')[+e.key-1].click();
+});
+
+load(); buildChips(); renderHome();
+
+/* ---------- offline: register the service worker ---------- */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+
+</script>
+</body>
+</html>
