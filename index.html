@@ -99,6 +99,29 @@
   .rate small{font-size:10px; color:var(--muted); font-weight:400}
   .r0{color:var(--again)} .r1{color:var(--hard)} .r2{color:var(--good)} .r3{color:var(--easy)}
 
+  .row{display:flex; justify-content:center; gap:16px}
+  .scroll{flex:1; overflow-y:auto; padding-bottom:22px; -webkit-overflow-scrolling:touch}
+  .search{display:flex; gap:8px; margin:16px 0 10px}
+  input[type=search], input[type=text], textarea{
+    width:100%; font-family:inherit; font-size:16px; color:var(--ink);
+    background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px;
+  }
+  textarea{resize:vertical; line-height:1.4}
+  .search button{border:none; background:var(--accent); color:#fff; border-radius:12px; padding:0 18px; font-size:15px; font-weight:500}
+  .status{color:var(--muted); font-size:14px; margin:6px 0}
+  .status a{color:var(--accent)}
+  .sense{
+    width:100%; text-align:left; background:var(--card); border:1px solid var(--line);
+    border-radius:14px; padding:12px 14px; margin-bottom:8px; font-size:15px; line-height:1.4; color:var(--ink);
+  }
+  .sense[aria-pressed="true"]{border-color:var(--accent); background:var(--accent-soft)}
+  .sense em{font-style:normal; color:var(--accent); font-size:11px; text-transform:uppercase; letter-spacing:.5px; display:block; margin-bottom:3px}
+  .fld{display:block; margin-bottom:12px}
+  .fld span{display:block; font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.7px; margin-bottom:5px}
+  .mine-item{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:8px; display:flex; gap:10px; align-items:flex-start}
+  .mine-item div{flex:1; font-size:15px; line-height:1.35}
+  .mine-item small{display:block; color:var(--muted); font-size:13px; margin-top:3px}
+  .mine-item button{background:none; border:none; color:var(--again); font-size:18px; padding:0 2px; line-height:1}
   .done{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center}
   .done .big{font-size:52px}
   .done h2{font-family:"Instrument Serif",serif; font-weight:400; font-size:27px; margin:8px 0 0}
@@ -125,8 +148,12 @@
     <div class="stack">
       <button class="btn" id="go">Commencer la révision</button>
       <button class="btn ghost" id="free">Entraînement libre</button>
+      <button class="btn ghost" id="openAdd">＋ Ajouter un mot</button>
       <p class="note" id="total"></p>
-      <button class="tiny" id="reset">Réinitialiser ma progression</button>
+      <div class="row">
+        <button class="tiny" id="openMine">Mes cartes</button>
+        <button class="tiny" id="reset">Réinitialiser ma progression</button>
+      </div>
     </div>
   </section>
 
@@ -172,6 +199,52 @@
     </div>
   </section>
 
+  <section id="add" class="screen">
+    <div class="topline">
+      <button class="tiny" id="addBack" style="text-decoration:none">‹ Retour</button>
+      <span class="mid">Ajouter un mot</span><span></span>
+    </div>
+    <div class="scroll">
+      <div class="search">
+        <input id="q" type="search" placeholder="un mot ou une expression"
+               autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search">
+        <button id="look">Chercher</button>
+      </div>
+      <p class="status" id="status">Cherchez n'importe quel mot français : les définitions viennent du Wiktionnaire. Choisissez le sens qui vous intéresse, corrigez-le si besoin, et la carte rejoint votre jeu.</p>
+      <div id="senses"></div>
+      <div id="form" class="hidden">
+        <p class="lab">La carte</p>
+        <label class="fld"><span>Question</span><input type="text" id="f-prompt"></label>
+        <label class="fld"><span>Réponse</span><textarea id="f-answer" rows="3"></textarea></label>
+        <label class="fld"><span>Note — traduction, registre, précision</span><input type="text" id="f-gloss"></label>
+        <p class="lab">Thème</p>
+        <div class="chips" id="f-topics"></div>
+        <p class="lab">Type</p>
+        <div class="chips" id="f-types"></div>
+        <button class="btn" id="save">Ajouter au jeu</button>
+        <p class="note" id="saved"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="mine" class="screen">
+    <div class="topline">
+      <button class="tiny" id="mineBack" style="text-decoration:none">‹ Retour</button>
+      <span class="mid">Mes cartes</span><span id="mineCount"></span>
+    </div>
+    <div class="scroll">
+      <div id="mineList"></div>
+      <p class="lab">Sauvegarde</p>
+      <p class="status">Vos cartes vivent dans ce navigateur. Copiez ces lignes dans <b>deck.js</b> sur GitHub pour les rendre permanentes et les retrouver sur tous vos appareils.</p>
+      <textarea id="exp" rows="5" readonly></textarea>
+      <button class="btn ghost" id="copy" style="margin-top:8px">Copier les lignes</button>
+      <p class="lab" style="margin-top:22px">Restaurer</p>
+      <textarea id="imp" rows="4" placeholder='Collez ici des lignes au même format, puis importez.'></textarea>
+      <button class="btn ghost" id="doImport" style="margin-top:8px">Importer</button>
+      <p class="note" id="impMsg"></p>
+    </div>
+  </section>
+
 </div>
 
 <script src="deck.js"></script>
@@ -188,12 +261,18 @@ const ASK = {
   expr:"Que veut dire cette expression ?",
   gap:"Complétez la phrase"
 };
-const DATA = RAW.map(([type,topic,prompt,answer,gloss]) =>
-  ({ id:type+'|'+prompt, type, topic, prompt, answer, gloss }));
+const row = (r, mine) =>
+  ({ id:r[0]+'|'+r[2], type:r[0], topic:r[1], prompt:r[2], answer:r[3], gloss:r[4], mine:!!mine });
+let DATA = [];
+function rebuild(){
+  const seen = new Set();
+  DATA = RAW.map(r => row(r,false)).concat(S.custom.map(r => row(r,true)))
+            .filter(c => !seen.has(c.id) && seen.add(c.id));
+}
 
 /* ---------- storage ---------- */
 const KEY = "cartes-fr-c1";
-let S = { cards:{}, types:{}, topics:{}, newToday:0, day:null, streak:0, lastDay:null };
+let S = { cards:{}, types:{}, topics:{}, custom:[], newToday:0, day:null, streak:0, lastDay:null };
 Object.keys(TYPES).forEach(t => S.types[t] = true);
 Object.keys(TOPICS).forEach(t => S.topics[t] = true);
 
@@ -203,6 +282,7 @@ function load(){
   try{ const raw = localStorage.getItem(KEY); if(raw){
     const o = JSON.parse(raw);
     S.cards = o.cards || {}; S.newToday = o.newToday || 0; S.day = o.day || null;
+    S.custom = Array.isArray(o.custom) ? o.custom : [];
     S.streak = o.streak || 0; S.lastDay = o.lastDay || null;
     if(o.types)  Object.keys(TYPES ).forEach(t => { if(t in o.types ) S.types[t]  = o.types[t];  });
     if(o.topics) Object.keys(TOPICS).forEach(t => { if(t in o.topics) S.topics[t] = o.topics[t]; });
@@ -279,6 +359,7 @@ function renderHome(){
   $('go').disabled = n === 0;
   $('go').textContent = n === 0 ? "Rien à revoir pour l'instant" : "Réviser " + n + " carte" + (n>1?"s":"");
   $('free').disabled = active().length === 0;
+  $('openMine').textContent = S.custom.length ? "Mes cartes (" + S.custom.length + ")" : "Mes cartes";
 }
 
 const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -395,7 +476,205 @@ document.addEventListener('keydown', e => {
     document.querySelectorAll('.rate button')[+e.key-1].click();
 });
 
-load(); buildChips(); renderHome();
+
+/* ============================================================
+   LOOKUP — definitions from the Wiktionnaire (fr.wiktionary.org)
+   Senses come back in historical order, not by usefulness,
+   so we show them all and let the learner choose.
+   ============================================================ */
+const WIKT = "https://fr.wiktionary.org/w/api.php?origin=*&format=json&";
+const SKIP_SEC = /^(Étymologie|Prononciation|Anagrammes|Voir aussi|Références|Traductions|Synonymes|Antonymes|Dérivés|Apparentés|Hyperonymes|Hyponymes|Holonymes|Méronymes|Vocabulaire|Notes?|Homophones|Paronymes|Variantes|Quasi|Abréviations|Augmentatifs|Diminutifs|Composés|Phrases|Proverbes|Hypéronymes|Troponymes|Gentilés|Faux-amis|Attestations|Erreurs)/i;
+
+function parseWikt(extract){
+  if(!extract) return [];
+  const i = extract.indexOf("== Français ==");
+  if(i < 0) return [];
+  let fr = extract.slice(i + 14);
+  const nextLang = fr.search(/\n== [^=]/); if(nextLang > 0) fr = fr.slice(0, nextLang);
+  const senses = [];
+  for(const part of fr.split(/\n=== /).slice(1)){
+    const nl = part.indexOf("\n");
+    const heading = part.slice(0, nl).replace(/\s*=+\s*$/,"").trim();
+    if(SKIP_SEC.test(heading) || /^Forme /i.test(heading)) continue;
+    let body = part.slice(nl + 1);
+    const sub = body.indexOf("\n===="); if(sub >= 0) body = body.slice(0, sub);   // drop Dérivés, Traductions…
+    const lines = body.split("\n").map(t => t.trim()).filter(Boolean);
+    if(!lines.length) continue;
+    const head = lines[0];
+    const gender = /\bféminin\b/.test(head) ? "f" : (/\bmasculin\b/.test(head) ? "m" : null);
+    for(const l of lines.slice(1)){
+      if(l.includes("— (") || l.startsWith("=")) continue;               // citations, headers
+      if(l.length < 10 || l.length > 280) continue;
+      let txt = l, tags = [], m;
+      while((m = txt.match(/^\(([^)]{2,26})\)\s*/))){ tags.push(m[1]); txt = txt.slice(m[0].length); }
+      txt = txt.replace(/^\([^)]{27,}\)\s*/,"").replace(/^[—–-]\s*/,"").trim();  // long grammar notes
+      if(txt.length < 8) continue;
+      senses.push({ pos: heading.replace(/\s*\d+$/,""), gender, tags, def: txt });
+      if(senses.length >= 8) return senses;
+    }
+  }
+  return senses;
+}
+
+async function lookup(word){
+  const r = await fetch(WIKT + "action=query&prop=extracts&explaintext=1&redirects=1&titles=" + encodeURIComponent(word));
+  const page = Object.values((await r.json()).query.pages)[0];
+  if(page.missing !== undefined){
+    const s = await fetch(WIKT + "action=opensearch&limit=6&search=" + encodeURIComponent(word));
+    return { missing:true, suggestions:(await s.json())[1] || [] };
+  }
+  return { title: page.title, senses: parseWikt(page.extract) };
+}
+
+/* ---------- add screen ---------- */
+let pick = { topic:"politique", type:"mot" };
+let found = null;
+
+function formChips(){
+  $('f-topics').innerHTML = Object.entries(TOPICS).map(([k,v]) =>
+    '<button class="chip" data-f="topic" data-k="'+k+'" aria-pressed="'+(pick.topic===k)+'">'+v+'</button>').join('');
+  $('f-types').innerHTML = [["mot","Mot"],["expr","Expression"],["gap","Phrase à compléter"]].map(([k,v]) =>
+    '<button class="chip" data-f="type" data-k="'+k+'" aria-pressed="'+(pick.type===k)+'">'+v+'</button>').join('');
+}
+
+function openAdd(){
+  show('add'); formChips();
+  $('q').value = ''; $('senses').innerHTML = ''; $('form').classList.add('hidden'); $('saved').textContent = '';
+  setTimeout(() => $('q').focus(), 50);
+}
+
+const article = (w, g) => {
+  if(!g || /^(le|la|les|l'|l’|un|une|des)\s/i.test(w) || /\s/.test(w)) return w;   // already has one, or a phrase
+  if(/^[aeiouhâàéèêëîïôöûüœ]/i.test(w)) return (g === "f" ? "une " : "un ") + w;
+  return (g === "f" ? "une " : "un ") + w;
+};
+
+async function doLook(){
+  const w = $('q').value.trim(); if(!w) return;
+  $('senses').innerHTML = ''; $('form').classList.add('hidden'); $('saved').textContent = '';
+  $('status').textContent = "Recherche de « " + w + " »…";
+  if(!navigator.onLine){ $('status').textContent = "Pas de connexion : la recherche a besoin d'internet. Vos cartes, elles, restent disponibles hors ligne."; return; }
+  let res;
+  try{ res = await lookup(w); }
+  catch(e){ $('status').textContent = "Le Wiktionnaire ne répond pas. Réessayez dans un instant."; return; }
+
+  if(res.missing){
+    if(!res.suggestions.length){ $('status').textContent = "Aucune entrée pour « " + w + " ». Vérifiez l'orthographe, ou créez la carte à la main ci-dessous."; showForm(w, "", ""); return; }
+    $('status').innerHTML = "Pas d'entrée exacte. Vouliez-vous dire :";
+    $('senses').innerHTML = res.suggestions.map(x => '<button class="sense" data-sugg="'+esc(x)+'">'+esc(x)+'</button>').join('');
+    return;
+  }
+  found = res;
+  const link = 'https://fr.wiktionary.org/wiki/' + encodeURIComponent(res.title);
+  if(!res.senses.length){
+    $('status').innerHTML = "L'entrée existe mais je n'ai pas pu en extraire de définition. <a href=\""+link+"\" target=\"_blank\" rel=\"noopener\">Voir la page</a>, puis rédigez la carte ci-dessous.";
+    showForm(res.title, "", ""); return;
+  }
+  $('status').innerHTML = res.senses.length + " sens trouvé" + (res.senses.length>1?"s":"") +
+    " — choisissez celui que vous voulez apprendre. <a href=\""+link+"\" target=\"_blank\" rel=\"noopener\">Page complète</a>";
+  $('senses').innerHTML = res.senses.map((x,i) =>
+    '<button class="sense" data-i="'+i+'" aria-pressed="false"><em>'+esc(x.pos)+
+    (x.gender ? ' · '+(x.gender==='f'?'féminin':'masculin') : '')+
+    (x.tags.length ? ' · '+esc(x.tags.join(', ')) : '')+'</em>'+esc(x.def)+'</button>').join('');
+}
+
+function showForm(prompt, answer, gloss){
+  $('f-prompt').value = prompt; $('f-answer').value = answer; $('f-gloss').value = gloss;
+  $('form').classList.remove('hidden'); $('saved').textContent = '';
+}
+
+$('senses').addEventListener('click', e => {
+  const b = e.target.closest('.sense'); if(!b) return;
+  if(b.dataset.sugg !== undefined){ $('q').value = b.dataset.sugg; doLook(); return; }
+  document.querySelectorAll('#senses .sense').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  const s = found.senses[+b.dataset.i];
+  const isPhrase = /\s/.test(found.title) || /^Locution/i.test(s.pos);
+  pick.type = isPhrase ? "expr" : "mot"; formChips();
+  const note = [s.pos.toLowerCase(), ...s.tags].filter(Boolean).join(' · ');
+  showForm(article(found.title, s.gender), s.def.replace(/\.$/,''), note);
+  $('form').scrollIntoView({ behavior:'smooth', block:'start' });
+});
+
+document.getElementById('add').addEventListener('click', e => {
+  const b = e.target.closest('.chip[data-f]'); if(!b) return;
+  pick[b.dataset.f] = b.dataset.k; formChips();
+});
+
+$('save').onclick = () => {
+  const p = $('f-prompt').value.trim(), a = $('f-answer').value.trim(), g = $('f-gloss').value.trim();
+  if(!p || !a){ $('saved').textContent = "Il faut au moins une question et une réponse."; return; }
+  if(pick.type === "gap" && !p.includes("___")){ $('saved').textContent = "Une phrase à compléter doit contenir ___ à l'endroit du trou."; return; }
+  const id = pick.type + '|' + p;
+  if(DATA.some(c => c.id === id)){ $('saved').textContent = "Cette carte existe déjà dans votre jeu."; return; }
+  S.custom.push([pick.type, pick.topic, p, a, g]);
+  S.topics[pick.topic] = true; S.types[pick.type] = true;
+  save(); rebuild(); buildChips();
+  $('saved').textContent = "✓ « " + p + " » ajoutée — elle arrivera dans vos prochaines révisions.";
+  $('q').value = ''; $('senses').innerHTML = ''; $('form').classList.add('hidden');
+  $('status').textContent = "Un autre mot ?";
+  setTimeout(() => $('q').focus(), 50);
+};
+
+$('look').onclick = doLook;
+$('q').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); doLook(); } });
+$('openAdd').onclick = openAdd;
+$('addBack').onclick = () => { show('home'); renderHome(); };
+
+/* ---------- my cards: list, export, import ---------- */
+const lineOf = r => "  " + JSON.stringify(r) + ",";
+
+function renderMine(){
+  const n = S.custom.length;
+  $('mineCount').textContent = n + " carte" + (n>1?"s":"");
+  $('mineList').innerHTML = n ? S.custom.map((r,i) =>
+    '<div class="mine-item"><div><b>'+esc(r[2])+'</b><small>'+esc(r[3])+'</small><small>'+
+    esc(TOPICS[r[1]]||r[1])+' · '+esc(TYPES[r[0]]||r[0])+'</small></div>'+
+    '<button data-del="'+i+'" title="Supprimer">×</button></div>').join('')
+    : '<p class="status">Aucune carte ajoutée pour l\'instant. Utilisez « Ajouter un mot » depuis l\'accueil.</p>';
+  $('exp').value = S.custom.map(lineOf).join("\n");
+  $('copy').disabled = !n;
+}
+
+$('mineList').addEventListener('click', e => {
+  const b = e.target.closest('[data-del]'); if(!b) return;
+  const r = S.custom[+b.dataset.del];
+  if(b.dataset.armed !== "1"){                     // tap twice to delete
+    b.dataset.armed = "1"; b.textContent = "Supprimer ?"; b.style.fontSize = "13px";
+    setTimeout(() => { if(b.isConnected){ b.dataset.armed = ""; b.textContent = "×"; b.style.fontSize = ""; } }, 3000);
+    return;
+  }
+  S.custom.splice(+b.dataset.del, 1);
+  delete S.cards[r[0] + '|' + r[2]];
+  save(); rebuild(); buildChips(); renderMine();
+});
+
+$('copy').onclick = async () => {
+  const txt = $('exp').value;
+  try{ await navigator.clipboard.writeText(txt); $('copy').textContent = "✓ Copié"; }
+  catch(e){ $('exp').focus(); $('exp').select(); $('copy').textContent = "Sélectionné — copiez avec ⌘C ou le menu"; }
+  setTimeout(() => $('copy').textContent = "Copier les lignes", 2200);
+};
+
+$('doImport').onclick = () => {
+  const txt = $('imp').value; let added = 0, skipped = 0, bad = 0;
+  for(const line of txt.split("\n")){
+    const m = line.match(/\[(.*)\]/); if(!m) continue;
+    let r; try{ r = JSON.parse("[" + m[1] + "]"); }catch(e){ bad++; continue; }
+    if(r.length !== 5 || !r.every(x => typeof x === "string") || !ASK[r[0]] || !TOPICS[r[1]]){ bad++; continue; }
+    if(DATA.some(c => c.id === r[0] + '|' + r[2])){ skipped++; continue; }
+    S.custom.push(r); added++;
+  }
+  save(); rebuild(); buildChips(); renderMine();
+  $('impMsg').textContent = added + " ajoutée" + (added>1?"s":"") +
+    (skipped ? " · " + skipped + " déjà présente" + (skipped>1?"s":"") : "") +
+    (bad ? " · " + bad + " ligne" + (bad>1?"s":"") + " illisible" + (bad>1?"s":"") : "");
+  if(added) $('imp').value = '';
+};
+
+$('openMine').onclick = () => { show('mine'); renderMine(); };
+$('mineBack').onclick = () => { show('home'); renderHome(); };
+
+load(); rebuild(); buildChips(); renderHome();
 
 /* ---------- offline: register the service worker ---------- */
 if('serviceWorker' in navigator){
