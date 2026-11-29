@@ -485,8 +485,13 @@ document.addEventListener('keydown', e => {
 const WIKT = "https://fr.wiktionary.org/w/api.php?origin=*&format=json&";
 const SKIP_SEC = /^(Étymologie|Prononciation|Anagrammes|Voir aussi|Références|Traductions|Synonymes|Antonymes|Dérivés|Apparentés|Hyperonymes|Hyponymes|Holonymes|Méronymes|Vocabulaire|Notes?|Homophones|Paronymes|Variantes|Quasi|Abréviations|Augmentatifs|Diminutifs|Composés|Phrases|Proverbes|Hypéronymes|Troponymes|Gentilés|Faux-amis|Attestations|Erreurs)/i;
 
-function parseWikt(extract){
+const norm = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const reEsc = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+function parseWikt(extract, title){
   if(!extract) return [];
+  // an example sentence uses the headword; a definition almost never does
+  const self = title ? new RegExp("(^|[^a-z])" + reEsc(norm(title)) + "([^a-z]|$)") : null;
   const i = extract.indexOf("== Français ==");
   if(i < 0) return [];
   let fr = extract.slice(i + 14);
@@ -505,6 +510,7 @@ function parseWikt(extract){
     for(const l of lines.slice(1)){
       if(l.includes("— (") || l.startsWith("=")) continue;               // citations, headers
       if(l.length < 10 || l.length > 280) continue;
+      if(self && self.test(norm(l))) continue;                            // example, not definition
       let txt = l, tags = [], m;
       while((m = txt.match(/^\(([^)]{2,26})\)\s*/))){ tags.push(m[1]); txt = txt.slice(m[0].length); }
       txt = txt.replace(/^\([^)]{27,}\)\s*/,"").replace(/^[—–-]\s*/,"").trim();  // long grammar notes
@@ -523,7 +529,7 @@ async function lookup(word){
     const s = await fetch(WIKT + "action=opensearch&limit=6&search=" + encodeURIComponent(word));
     return { missing:true, suggestions:(await s.json())[1] || [] };
   }
-  return { title: page.title, senses: parseWikt(page.extract) };
+  return { title: page.title, senses: parseWikt(page.extract, page.title) };
 }
 
 /* ---------- add screen ---------- */
