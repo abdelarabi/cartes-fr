@@ -3,7 +3,7 @@
    Online  → you always get the newest deck.
    Offline → the last version you loaded still works, fully. */
 
-const CACHE = 'cartes-fr-v1';
+const CACHE = 'cartes-fr-v2';
 const SHELL = [
   './', './index.html', './deck.js', './manifest.webmanifest',
   './icon-180.png', './icon-192.png', './icon-512.png'

@@ -48,6 +48,37 @@ et rouvrir l'application pour recharger le jeu.
 
 ---
 
+## Ajouter un mot depuis l'application
+
+Le bouton **＋ Ajouter un mot** cherche n'importe quel mot ou expression dans le
+[Wiktionnaire](https://fr.wiktionary.org). L'application affiche **tous les sens**
+trouvés : choisissez celui que vous voulez apprendre, corrigez le texte si besoin,
+choisissez un thème, et la carte rejoint votre jeu.
+
+Pourquoi tous les sens, et pas le premier ? Parce que le Wiktionnaire les classe
+par ordre historique, pas par utilité. Le premier sens de *vachement* y est
+« d'une manière vache, méchante », marqué *rare* ; celui de *débouter*, un sens
+vieilli. Le bon sens est presque toujours là, mais rarement en tête.
+
+- Les mots que vous ajoutez passent **en premier** parmi les nouvelles cartes du jour.
+- Un mot tapé sans accents propose des suggestions : *enteriner* → **entériner**.
+- Pour un nom, l'article est ajouté d'après le genre : *gouttière* → **une gouttière**.
+- La recherche a besoin d'internet ; les cartes enregistrées, non.
+
+### Rendre ses cartes permanentes
+
+Les cartes ajoutées depuis l'application sont stockées dans le navigateur du
+téléphone. Pour les sauvegarder et les retrouver sur tous vos appareils :
+
+1. **Mes cartes** → **Copier les lignes**
+2. Coller ces lignes dans `deck.js` sur GitHub (avant le `];` final)
+3. *Commit changes*
+
+Elles font alors partie du jeu de base. Le bouton **Importer** fait le chemin
+inverse, et ignore les cartes déjà présentes.
+
+---
+
 ## Ajouter un thème
 
 Deux endroits, deux lignes.
